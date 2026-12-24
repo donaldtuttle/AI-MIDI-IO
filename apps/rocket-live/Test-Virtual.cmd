@@ -17,7 +17,7 @@ if errorlevel 1 (
   )
   set "runner=python"
 )
-%runner% -B test_live.py
+%runner% -B -m unittest -v test_live test_ears
 set "result=%errorlevel%"
 pause
 exit /b %result%

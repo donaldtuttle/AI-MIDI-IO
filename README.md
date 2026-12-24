@@ -22,8 +22,14 @@ The Python package does not contain its own language model or autonomously inter
 
 Describe a sound change to GPT-OSS 20B in LM Studio. Preview the exact controls and values before
 applying them. The app starts with a simulated Rocket and includes an offline example.
-The Windows USB option targets a single Rocket. Your MX-1 keeps the clock and your Circuit
-keeps control of the notes. The hardware path still needs a physical test.
+The optional listening loop measures three seconds of Rocket audio on a selected MX-1 input.
+GPT-OSS compares brightness, levels and the measured drop in level between takes, then suggests
+up to two small control changes. Every send needs your approval. The MX-1 keeps the clock
+and the Circuit keeps control of the notes. Windows hardware still needs a physical test.
+
+Start with **Test-Virtual.cmd**. With GPT-OSS 20B running locally, **Check-Listening.cmd**
+tries two simulated takes without opening any device. Only real audio capture requires
+**Setup-MX1.cmd** and the Roland driver.
 
 Run `python apps/rocket-live/live.py --check` to check both maps without connecting any equipment.
 This app is separate from the Python package, the file player and the plugin download.
@@ -89,7 +95,7 @@ For a Type 1 arrangement, append a conductor track with tempo and meter, then ap
 | `examples/` | Reproducible MIDI fixture with its validation report |
 | `tests/` | Standalone package and staged plugin tests |
 | `tools/build_plugin.py` | Local plugin overlay builder using the same package source |
-| `apps/rocket-live/` | Virtual Rocket, local LM Studio adapter and optional Windows USB parameter editing |
+| `apps/rocket-live/` | Virtual Rocket, local GPT-OSS evaluation, optional MX-1 capture and USB control |
 | `apps/windows-midi-player/` | Independent C# Windows player with offline GM playback and external MIDI output |
 
 ## Windows MIDI Player

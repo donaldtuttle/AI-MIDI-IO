@@ -1,17 +1,25 @@
 # AI MIDI IO Live · Waldorf Rocket
 
-A six-control patch editor for a virtual Rocket or a single USB-connected Rocket on Windows.
+Use your Circuit to play the Rocket, then ask GPT-OSS 20B to compare the sound before
+and after an edit. Live measures three seconds of audio from the MX-1 input you select.
+You hear the synth through your usual monitors. GPT-OSS sees the measurements, your
+description and six control values. It can suggest an edit, keep the sound or request
+a cleaner take. Every edit is a preview until you approve it.
+
+This is a Windows desktop app with a silent virtual mode.
 Your Circuit continues to play the synth. Your MX-1 continues to set tempo and transport.
 The desktop app never forwards MIDI or sends notes, clock, start, stop, program changes,
 SysEx or resets. It runs independently of the existing MIDI file player.
 
 **Preview release.** The simulation checks control data and routing. It makes no sound.
-Windows drivers, actual GPT-OSS responses and audible results require a local test.
+The offline tests use simulated MIDI and audio drivers, numerical fixtures and a mock
+LM Studio server. Windows drivers, actual GPT-OSS responses and audible results require
+a local test.
 
 ## First run with no equipment
 
 1. Extract the entire ZIP to a writable folder. Use Python 3.10+ with Tcl/Tk.
-   Windows with the standard Python installer is the intended host. No pip install is needed.
+   Windows with the standard Python installer is the intended host. The virtual mode needs no pip install.
 2. Double-click **Start-Live.cmd**. Check that the top right says **VIRTUAL**.
    Startup checks the two maps on all 16 channels. No MIDI port or model connection opens.
 3. Click **Offline example**. This fixed example previews cutoff 82 → 72 and decay 65 → 59.
@@ -24,54 +32,112 @@ Windows drivers, actual GPT-OSS responses and audible results require a local te
 ## Test the real model without a synth
 
 Load **openai/gpt-oss-20b** in LM Studio and start its local server on port 1234.
-Double-click **Check-LM-Studio.cmd**. It requests a darker sound and shorter decay with
-unchanged resonance. A pass requires a real JSON reply with those changes. No MIDI ports open.
-In the desktop app stay in **VIRTUAL** and try **Ask GPT-OSS** with your own request.
+Double-click **Check-Listening.cmd**. It makes two real local requests with simulated
+measurements. The first asks the model to move only cutoff from 82 to 78. The second checks
+whether it sees both brightness indicators fall and chooses to keep the result. A single
+PASS verifies the model followed this specific instruction. No MIDI or audio devices open.
 
-> Soften the top end a little. Leave the LFO and decay alone.
+1. Open **Start-Live.cmd** and stay in **VIRTUAL**. Click **Simulate take**.
+2. Enter your sound goal. Try *Make this a little darker. Leave resonance alone.*
+3. Click **Evaluate take**. An amber value shows what GPT-OSS would change. Reject an
+   unwanted edit with **Cancel** or accept it with **Apply virtually**.
+4. Click **Simulate take** again and **Evaluate take**. Check how the readings changed.
+   Try **Undo last edit** and apply the preview to reverse the previous edit.
 
-Watch the old and proposed values. Click **Apply virtually** to accept, or **Cancel** to discard.
-Cancelling ignores late replies. A request already running inside LM Studio may finish there.
-If a proposal misses your intent, discard it. The app validates allowed controls and ranges.
-It cannot determine whether the result sounds right to you.
+The simulation uses simple illustrative estimates. It models no analog circuit and
+predicts no actual Rocket response. A different virtual cutoff changes the simulated
+brightness. Resonance and LFO speed have no effect on those estimates.
 
-The client calls /v1/models and /v1/chat/completions directly on 127.0.0.1. It uses
-JSON schema output and does not follow redirects. Only the prompt, the six settings and
-control instructions are sent for inference. Nothing is recorded to disk by Live. LM Studio
-has its own log settings. Optional environment variables are LM_STUDIO_PORT,
-LM_STUDIO_API_TOKEN and ROCKET_MODEL_ID for an exact listed GPT-OSS 20B identifier.
-No cloud fallback or alternate model is used.
+**New A/B** clears the comparison and keeps your current settings. Before the first take,
+**Ask GPT-OSS** requests a control edit based on your prompt alone. **Check-LM-Studio.cmd**
+tests that independent mode. Press **Esc** to cancel a pending edit, capture or reply.
+A request already running in LM Studio may finish there. Live ignores cancelled results.
 
-## Optional physical test after virtual approval
+## Listen through the MX-1 after the virtual checks
 
-Use a low monitor level. The Launch button itself can sound a note.
+Keep your current clock, transport and controller routing. The MX-1 stays master.
+The Circuit plays the Rocket over the existing MIDI connection. Live uses the Rocket's
+USB MIDI port for controls and the MX-1's computer USB connection for audio input.
 
-1. Keep the MX-1 as clock master and the Circuit on its existing note path. Do not add
-   another Thru route through a DAW, the iOS app or MIDI utilities. Keep the Rocket's
-   analog audio connected to the mixer. USB handles the editor data.
-2. Connect the Rocket's USB port directly to Windows with a data cable. Close other apps
-   using its USB MIDI ports. Keep the current hardware MIDI path from the Circuit.
-   Verify the Circuit still plays the Rocket before editing. If connecting USB interferes
-   with that path, disconnect and check the physical routing before changing anything.
-3. Click **Connect Rocket USB**. Verify the names. Live requires one Rocket-labeled input
-   and one Rocket-labeled output. It refuses generic shared MIDI ports. Confirmation opens
-   only the input. Hold **Launch** for around one second, then release. Leave the knobs alone.
-4. Verify the detected map and channel. If the dump is incomplete or ambiguous, Live
-   waits for another. A full capture starts a new session. No CCs have been sent.
-5. Start with the filter in low-pass mode. Ask for a small cutoff reduction only.
-   Review the CC and target, then click **Apply to Rocket** and confirm. The output opens
-   at this point. Play from the Circuit and listen. Check tempo and transport at the MX-1.
-6. Preview **Undo last edit** and confirm the restore. Use **Disconnect USB** to return
-   to simulation. To restore the initial six settings, apply **Original settings** before
-   disconnecting. Closing the editor leaves the current sound unchanged.
+1. Install the [Roland MX-1 driver](https://www.roland.com/global/support/by_product/mx-1/updates_drivers/)
+   appropriate for your Windows version. Confirm Windows can see the MX-1 via USB.
+   Connect the Rocket's **Audio Out** to a dedicated MX-1 analog input. Use a mono
+   input 1–4 if available. For stereo 5/6, choose the side carrying the Rocket.
+   Keep the monitor level low. The Rocket's Launch button itself may sound a note.
+2. Close Live and run **Setup-MX1.cmd** once from the extracted folder. The installer
+   uses the internet to install sounddevice 0.5.6 and its dependencies into a private
+   .mx1-venv folder. It leaves system Python and the Roland driver alone. Restart with
+   **Start-Live.cmd**. The audio driver is only loaded during a hardware scan or capture.
+3. Connect the Rocket by USB data cable. Check that your Circuit still plays it. Avoid
+   a second MIDI Thru route and close other apps using these MIDI or audio ports.
+   Click **Connect Rocket USB**. Verify both Rocket ports. Hold **Launch** for about
+   one second and release. Check that the channel and map are correct. If the dump
+   is incomplete, Live waits for another. It sends nothing at this stage.
+4. Click **MX-1 input** and select the physical input number used in step 1. Prefer
+   the ASIO listing. Live never picks a default input. Check the cable and channel
+   yourself. Live cannot tell which instrument is plugged into that jack.
+5. Start a repeatable passage from your Circuit and click **Capture 3 s**. Keep playing
+   through capture. Keep pitch, velocity, timing, gain, routing, filter mode and effects
+   fixed for each comparison. To measure a decay, play one isolated sound with a short
+   quiet lead-in and let it fade. Leave time for the driver to open.
+6. Try *Low-pass filter. Make this slightly darker using cutoff only.* Click **Evaluate
+   take**. Review the assessment and exact CC values. To accept, click **Apply to Rocket**
+   and confirm the dialog. No MIDI output opens until you confirm the first edit.
+7. Repeat the same playing and **Capture 3 s** again. Click **Evaluate take** to compare.
+   If you liked the previous sound better, preview **Undo last edit** and approve it.
+   Use **Original settings** to preview all six initial values. Closing the editor or
+   disconnecting leaves the sound where it is. **New A/B** starts another comparison.
 
-The channel comes from the Rocket, never from an assumed Circuit assignment. A panel move
-seen by Live cancels a pending proposal. Live shows its last observed or sent values, not
-readback confirmation. Other inputs can change the sound without notifying Live.
-Reconnect and capture again after external edits, map changes, a partial write or a lost
-connection. Changes are individual MIDI messages and cannot be rolled back atomically.
-Undo and original settings live in memory for the current session. They cover only
-these six controls. No preset is written.
+### How to read a take
+
+| Reading | Interpretation |
+| --- | --- |
+| Center | Median spectral center of energy from 40 Hz to 12 kHz during active frames. The signed number compares with the preceding take. |
+| High | Median percentage of in-band energy at or above 2 kHz. A drop in both Center and High often suggests a darker sound. |
+| RMS and Peak | Average signal level and highest absolute sample in dBFS. Zero is digital full scale. |
+| Drop | Time from the strongest frame to a sustained 12 dB fall. A dash means the fall could not be measured reliably. |
+| Level variation | The model also sees the spread between the 10th and 90th percentiles of active frame levels. |
+
+Drop depends on playing and envelope behavior. It does not measure the physical decay knob.
+Two different sounds can produce similar measurements. Use your ears for the final call.
+Live rejects near-clipping, very weak or short input, invalid samples and reported overflows.
+A failed capture invalidates the current review. Recapture after every edit. A detected
+panel change cancels a pending review or edit. Start a new comparison after changing the
+goal, source, gain or playing. A source change clears the previous history.
+
+### Routing and troubleshooting
+
+- [Roland's USB routing table](https://static.roland.com/assets/media/pdf/MX-1_Readme_e.pdf)
+  separates direct inputs 1–6 from MIX. The mixer mode determines which effects reach USB.
+  See the [signal flow diagram](https://static.roland.com/assets/media/pdf/MX-1_Signalflow.pdf).
+  Use a dedicated input and bypass processing on that source when judging the raw Rocket.
+- The selector supports 44.1, 48 and 96 kHz. It recognizes an MX-1 endpoint with 18 inputs
+  or labeled analog pairs 1–2, 3–4 and 5–6. It excludes ambiguous stereo endpoints.
+  ASIO requests one channel. Other drivers can deliver an interleaved buffer, from which
+  Live extracts only the chosen channel for analysis. Live opens no audio outputs.
+- If no route appears, check Roland's USB driver and close apps holding the ASIO device.
+  If driver scanning fails, launch Start-Live.cmd from a Command Prompt after running
+  `set ROCKET_NO_ASIO=1` to try Windows endpoints. If only MIX is available, stop here.
+- A changed USB port, driver or sample rate requires a new selection. If an input
+  fails, check cabling, gain and the Windows sound settings before trying again.
+  If LM Studio rejects the response format, check structured JSON support and the model
+  identifier. A malformed response sends nothing.
+
+### Data and recovery
+
+A separate process reads input into memory only long enough to analyze a take.
+Live saves no audio file and sends no waveform to the model. It keeps measurements
+for the first, preceding and current takes in memory. The local model receives the
+goal, those measurements, the six control values and the evaluation instructions.
+The client uses /v1/models and /v1/chat/completions on 127.0.0.1 only, with no redirects
+or cloud fallback. LM Studio controls its own logging. Optional variables are
+LM_STUDIO_PORT, LM_STUDIO_API_TOKEN and ROCKET_MODEL_ID for an exact listed GPT-OSS 20B ID.
+
+The channel comes from the Rocket's Launch dump. Displayed settings reflect the last
+observed or sent values. External edits can go undetected. Reconnect and capture again
+after external edits, map changes, a partial write or a lost connection. CCs are sent
+individually. Undo and original settings cover only these six controls in the current
+session. No preset is written.
 
 ## Control limits
 
@@ -84,7 +150,9 @@ these six controls. No preset is written.
 | LFO speed | 76 | 16 |
 | LFO depth | 77 | 50 |
 
-Model proposals may move up to three controls by at most 12 steps each.
+After a take, each refinement may move **up to two controls by at most six steps each**.
+A keep or retake decision must contain zero changes. Before a take, prompt-only proposals
+may move up to three controls by at most 12 steps each.
 Live clamps values to 0–127 and limits new increases in resonance to 96.
 Undo and original settings can restore previously observed values above that limit.
 The physical filter type, Boost and LFO target affect what you hear. Use the VCF target
@@ -100,8 +168,9 @@ From this folder, the corresponding commands are
 
 ```sh
 python live.py --check
-python test_live.py
+python -m unittest -v test_live test_ears
 python live.py --check-model
+python live.py --check-listening
 python live.py
 ```
 
@@ -110,5 +179,4 @@ MIDI and HTTP responses. It requires a graphical desktop. The repository additio
 a six-CC snapshot through the existing AI MIDI IO scheduler and validator.
 
 Run the app separately from the file player. The latter has its own file transport and
-note cleanup policy. No player, third-party Python package or plugin installation is
-needed for Live.
+note cleanup policy. Only real audio capture requires the extra Python audio package.

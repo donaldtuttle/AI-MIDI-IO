@@ -6,6 +6,8 @@ import threading
 import time
 
 import ports
+import ears
+from listen_panel import ListenPanel
 from rocket import DEMO, KEYS, LABELS, NAMES, Blocked, Profile, Session, VirtualRocket, capture
 from studio import Studio
 
@@ -78,16 +80,16 @@ class Desk:
         return el
 
     def build(self):
-        top = self.row(self.root, padx=24, pady=(20, 16))
+        top = self.row(self.root, padx=24, pady=(12, 9))
         self.label(top, "AI MIDI IO", size=16, bold=True, side="left")
         self.label(top, "  LIVE", LIME, 16, True, side="left")
         self.link = self.button(top, "Connect Rocket USB", self.connect, side="right")
         self.mode = self.label(top, "", LIME, 10, True, True, side="right", padx=16)
         group = self.row(self.root, CARD, padx=24)
-        head = self.row(group, CARD, padx=18, pady=(16, 4))
+        head = self.row(group, CARD, padx=18, pady=(9, 1))
         self.label(head, "Waldorf Rocket", size=15, bold=True, side="left")
         self.route = self.label(head, "", SOFT, 10, mono=True, side="right")
-        frame = self.row(group, CARD, padx=8, pady=(8, 10))
+        frame = self.row(group, CARD, padx=8, pady=(2, 5))
         for key in KEYS:
             col = self.tk.Frame(frame, bg=CARD)
             col.pack(side="left", expand=True, fill="both")
@@ -103,7 +105,8 @@ class Desk:
         self.label(foot, "Circuit   /   Controller", SOFT, 10, side="left")
         self.label(foot, "CC only    ·    Thru off    ·    Clock out off", LIME, 9,
                    mono=True, side="right", padx=18)
-        area = self.row(self.root, padx=24, pady=(20, 0))
+        self.listen = ListenPanel(self, (CARD, LIME, SOFT, DIM))
+        area = self.row(self.root, padx=24, pady=(10, 0))
         self.label(area, "Describe the change", TEXT, 12, True, side="left")
         self.model_label = self.label(area, "LM Studio   /   GPT-OSS 20B", DIM, 10,
                                       mono=True, side="right")
@@ -123,7 +126,7 @@ class Desk:
         self.send = self.button(bar, "Apply", self.apply, side="right")
         self.stop_btn = self.button(bar, "Cancel  /  Esc", self.stop, side="right", padx=8)
         log = self.tk.Frame(self.root, bg=CARD)
-        log.pack(padx=24, pady=(16,20), fill="both", expand=True)
+        log.pack(padx=24, pady=(10,12), fill="both", expand=True)
         self.status = self.label(log, "", LIME, 10, True, fill="x", padx=15, pady=(13, 4))
         self.detail = self.label(log, "", SOFT, 10, mono=True, fill="x", padx=15, pady=(0, 11))
         log.bind("<Configure>", lambda e: [w.configure(wraplength=max(300, e.width-36),
@@ -188,10 +191,21 @@ class Desk:
         enable(self.example, ready and not self.usb)
         enable(self.undo, ready and s.previous is not None)
         enable(self.reset, ready and s.baseline != s.values)
+        self.listen.refresh(ready)
         self.dials()
 
-    def virtual(self):
+    def cancel_job(self):
+        self.listen.cancel.set()
         self.job = None
+
+    def reset_audio(self):
+        self.cancel_job()
+        self.listen.samples = ears.Comparison()
+        self.listen.source = None
+        self.listen.review = ""
+
+    def virtual(self):
+        self.reset_audio()
         if self.session:
             self.session.close()
         if self.usb:
@@ -200,7 +214,7 @@ class Desk:
         self.sim = VirtualRocket()
         self.session = Session(*capture(self.sim.dump()), self.sim.send)
         self.say("Virtual Rocket ready. No hardware connected.",
-                 "Try Offline example, then Apply virtually. Ask GPT-OSS uses your local server.")
+                 "Try Simulate take for audio feedback or Offline example for a fixed edit.")
         self.refresh()
 
     def connect(self):
@@ -215,7 +229,7 @@ class Desk:
                 "Hold Launch for about one second after clicking OK. It can sound a note.\n"
                 "The app will only listen until you approve a preview."):
             return
-        self.job = None
+        self.reset_audio()
         self.session.close()
         self.session = None
         self.usb = ports.RocketUSB(mm, pair)
@@ -253,7 +267,8 @@ class Desk:
         else:
             for _, packet in incoming:
                 if self.session.observe(packet):
-                    self.job = None
+                    self.cancel_job()
+                    self.listen.changed()
                     self.say("Panel movement detected. Previous proposal cancelled.",
                              "The Rocket has priority. Ask again when ready.", GOLD)
                     self.refresh()
@@ -263,12 +278,14 @@ class Desk:
             if self.usb:
                 self.poll_ports()
             while not self.results.empty():
-                job, revision, result = self.results.get()
+                job, revision, result, kind = self.results.get()
                 if job is not self.job:
                     continue
                 self.job = None
                 if isinstance(result, Exception):
-                    self.say(str(result), "No edits sent. Verify the model and server, then try again.", ALERT)
+                    self.say(str(result), "No edits sent. Check the source or local server and retry.", ALERT)
+                elif kind != "plain":
+                    self.guard(lambda: self.listen.finish(kind, result, revision))()
                 else:
                     model, changes = result
                     self.guard(lambda: self.preview(changes, revision, model))()
@@ -281,11 +298,16 @@ class Desk:
 
     def edited(self, event):
         if event.keysym not in ("Escape", "Return") and self.prompt.get() != getattr(self, "requested", ""):
-            if self.session and (self.job or self.session.pending):
+            reviewed = bool(self.listen.review)
+            self.listen.review = ""
+            if self.session and (self.job or self.session.pending or reviewed):
                 self.stop()
 
     def request(self):
         if not self.session or self.job:
+            return
+        if self.listen.samples.current:
+            self.listen.evaluate()
             return
         self.session.cancel()
         self.job = job = object()
@@ -298,7 +320,7 @@ class Desk:
                 reply = Studio().propose(prompt, values)
             except Exception as exc:
                 reply = exc
-            self.results.put((job, rev, reply))
+            self.results.put((job, rev, reply, "plain"))
         threading.Thread(target=work, daemon=True).start()
 
     def preview(self, offsets, revision, origin):
@@ -317,9 +339,11 @@ class Desk:
     def demo(self):
         if self.usb:
             raise Blocked("Example is virtual only.")
+        self.listen.review = ""
         self.preview(SAMPLE, self.session.revision, "Fixed example, no AI")
 
     def restore(self, original):
+        self.listen.review = ""
         self.session.recall(original)
         self.show_preview("Restore captured settings" if original else "Undo last apply")
 
@@ -342,6 +366,7 @@ class Desk:
             if revision != s.revision:
                 return
         packets = s.apply()
+        self.listen.changed()
         info = "  ".join(f"CC {p[1]} = {p[2]}" for p in packets)
         self.say("Sent to Rocket. Values reflect sent commands." if self.usb else
                  "Applied to virtual Rocket. No MIDI ports opened.", info)
@@ -351,16 +376,42 @@ class Desk:
         if not self.session:
             self.virtual()
             return
-        self.job = None
+        self.cancel_job()
         self.session.cancel()
         self.say("Pending edits cancelled.", "No reset sent. Use Undo to preview the previous settings.")
         self.refresh()
 
     def quit(self):
+        self.cancel_job()
         self.root.after_cancel(self.timer)
         if self.usb:
             self.usb.close()
         self.root.destroy()
+
+
+def check_listening():
+    """Check the real local model with two virtual takes, without any device access."""
+    desk = VirtualRocket()
+    session = Session(*capture(desk.dump()), desk.send)
+    samples = ears.Comparison()
+    studio = Studio()
+    goal = ("Low-pass mode. Lower cutoff only, from 82 to exactly 78 to sound darker. "
+            "Once cutoff is 78 and both brightness readings fall, report closer and keep.")
+    for i in (1, 2):
+        samples.add("virtual", desk.values, ears.simulate(desk.values))
+        evidence = samples.evidence(desk.values)
+        model, report = studio.evaluate(goal, evidence)
+        print("Virtual take", i, model, evidence["current"]["measurements"])
+        print(report["verdict"], report["action"], ascii(report["assessment"]), report["changes"])
+        if i == 1:
+            expected = dict.fromkeys(KEYS, 0) | {"cutoff": -4}
+            if report["action"] != "refine" or report["changes"] != expected:
+                raise Blocked("The model did not follow the one-control test request.")
+            session.preview(report["changes"], session.revision)
+            session.apply()
+        elif (report["verdict"], report["action"]) != ("closer", "keep"):
+            raise Blocked("The model did not recognize the measured change and stop.")
+    print("PASS: two simulated takes, one virtual edit. No MIDI or audio device opened.")
 
 
 def main():
@@ -368,10 +419,13 @@ def main():
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--check", action="store_true", help="Run offline virtual checks and exit")
     group.add_argument("--check-model", action="store_true", help="Ask local GPT-OSS about a virtual Rocket")
+    group.add_argument("--check-listening", action="store_true", help="Evaluate two simulated takes")
     args = parser.parse_args()
     print(preflight())
     if args.check:
         return
+    if args.check_listening:
+        return check_listening()
     if args.check_model:
         model, proposal = Studio().propose(EXAMPLE, DEMO)
         print("Reply from", model, proposal)

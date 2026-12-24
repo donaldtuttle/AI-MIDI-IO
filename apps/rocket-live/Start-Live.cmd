@@ -17,6 +17,7 @@ if errorlevel 1 (
   )
   set "runner=python"
 )
+if exist ".mx1-venv\Scripts\python.exe" set "runner=.mx1-venv\Scripts\python.exe"
 %runner% -B live.py
 set "result=%errorlevel%"
 if not "%result%"=="0" pause

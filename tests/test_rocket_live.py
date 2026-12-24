@@ -8,7 +8,7 @@ import unittest
 class RocketLive(unittest.TestCase):
     def test_virtual_rig(self):
         app = Path(__file__).resolve().parents[1] / "apps" / "rocket-live"
-        result = subprocess.run([sys.executable, "-B", "test_live.py"], cwd=app,
+        result = subprocess.run([sys.executable, "-B", "-m", "unittest", "test_live", "test_ears"], cwd=app,
                                 text=True, capture_output=True, timeout=45)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
