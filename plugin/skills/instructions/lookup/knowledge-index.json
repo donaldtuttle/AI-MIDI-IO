@@ -187,6 +187,13 @@
       "sha256": "28f8c338a49e5ec608631c4b812a21201249f13bd461982abc38e2f8aedee522"
     },
     {
+      "name": "Rocket Live control corrections",
+      "path": "references/Rocket_Live_Controls.md",
+      "source": "Waldorf Rocket manual and manufacturer routing references",
+      "size_bytes": 3453,
+      "sha256": "4828aefe56da7ad4b011591d851feb7c9e96ab4478e7899d363d20fd8638852e"
+    },
+    {
       "name": "Runtime and migration notes",
       "path": "references/Runtime_and_Migration_Notes.md",
       "source": "0.63.2 repair documentation"

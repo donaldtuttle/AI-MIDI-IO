@@ -26,6 +26,7 @@ The original ten migrated reference files remain unchanged under `references/`. 
 | MIDI messages, file structure, binary output | `references/optimized/MIDI_Message_Types.txt`, `MIDI_File_Structure_Guidelines.txt`, `MIDI_Binary_Output_Instructions.txt` |
 | Velocity, CC, and modulation | `references/optimized/MIDI_Control_Change_and_Velocity.txt` and the original counterpart |
 | General MIDI program assignments | `references/optimized/MIDI_Voice_Table.txt` |
+| Rocket controls and studio routing | `references/Rocket_Live_Controls.md` supersedes conflicting Rocket assignments and routing examples in the historical lexicon. Check the actual device before live use. |
 | Instrument-specific concepts | `references/optimized/Lexicon_of_Instruments.txt`; verify exact hardware implementation separately |
 | MIDI/OSC design | `references/optimized/MIDI_CC_to_OSC_Mapping.txt`; `OSC_Guidelines.txt` in the same directory |
 | Source examples and capabilities | `references/optimized/Core_Functionalities.txt`, `Example_User_Requests.txt`, `MIDI_Python_Code.txt` |
@@ -79,6 +80,6 @@ Retain the source prompt's scope for waveform synthesis, harmonic processing, dy
 
 ## Live hardware, OSC, and iOS boundaries
 
-The migrated package is a skills/reference plugin, not a live MIDI/OSC bridge. Preserve the design references without treating them as evidence of a running integration. Do not open hardware ports, send MIDI/OSC, reset devices, or launch persistent services as a side effect of setup. A live request needs an explicitly available backend, verified device/endpoint, and appropriate user authorization.
+The separate desktop application under `apps/rocket-live/` in the source repository runs locally and defaults to simulation. Installing this plugin does not connect the application or grant MIDI port access. Preserve the design references without treating them as evidence of a running integration. Do not open hardware ports, send MIDI/OSC, reset devices, or launch persistent services as a side effect of setup. A live request needs an explicitly available backend, verified device/endpoint, and appropriate user authorization.
 
 The iOS guide is included, but its referenced HTML application was not supplied and is not added by this repair. Do not claim to have tested that application. Browser hardware support and compatibility require current verification when relevant.

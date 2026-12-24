@@ -16,6 +16,18 @@ The intended flow is **musical prompt → AI agent or skill → Python MIDI gene
 
 The Python package does not contain its own language model or autonomously interpret natural-language prompts. AI-assisted composition requires a compatible agent or plugin with access to the tools; actual file generation requires a Python execution environment with Mido. Developers can also use the Python modules directly without an AI agent.
 
+## AI MIDI IO Live for the Waldorf Rocket
+
+[Open the desktop app guide](apps/rocket-live/README.md) · [Corrected MIDI tables](plugin/skills/instructions/references/Rocket_Live_Controls.md)
+
+Describe a sound change to GPT-OSS 20B in LM Studio. Preview the exact controls and values before
+applying them. The app starts with a simulated Rocket and includes an offline example.
+The Windows USB option targets a single Rocket. Your MX-1 keeps the clock and your Circuit
+keeps control of the notes. The hardware path still needs a physical test.
+
+Run `python apps/rocket-live/live.py --check` to check both maps without connecting any equipment.
+This app is separate from the Python package, the file player and the plugin download.
+
 ## Install
 
 The package requires Python 3.10 or later. The included GitHub Actions workflow targets 3.10 through 3.14. See [test results](docs/TESTING.md) for verified interpreters and execution environments.
@@ -77,6 +89,7 @@ For a Type 1 arrangement, append a conductor track with tempo and meter, then ap
 | `examples/` | Reproducible MIDI fixture with its validation report |
 | `tests/` | Standalone package and staged plugin tests |
 | `tools/build_plugin.py` | Local plugin overlay builder using the same package source |
+| `apps/rocket-live/` | Virtual Rocket, local LM Studio adapter and optional Windows USB parameter editing |
 | `apps/windows-midi-player/` | Independent C# Windows player with offline GM playback and external MIDI output |
 
 ## Windows MIDI Player
@@ -111,7 +124,7 @@ The package handles PPQ Standard MIDI Files and explicit note releases. Type 0 a
 
 ## License
 
-AI MIDI IO's original Python toolkit and C# Windows MIDI Player source are
+AI MIDI IO's original Python toolkit, Rocket desktop app and C# Windows MIDI Player source are
 licensed under the [MIT License](LICENSE).
 
 Copyright (c) 2026 Donald Tuttle.
