@@ -16,6 +16,16 @@ The intended flow is **musical prompt → AI agent or skill → Python MIDI gene
 
 The Python package does not contain its own language model or autonomously interpret natural-language prompts. AI-assisted composition requires a compatible agent or plugin with access to the tools; actual file generation requires a Python execution environment with Mido. Developers can also use the Python modules directly without an AI agent.
 
+## Install the agent skill with skills.sh
+
+From your agent project directory, run:
+
+```sh
+npx skills add https://github.com/donaldtuttle/AI-MIDI-IO/tree/main/skills/ai-midi-io --skill ai-midi-io
+```
+
+Installs the standalone MIDI authoring and validation instructions. For file generation, separately install the Python package from a trusted checkout (see below); the skill does not install Mido, provide live hardware access, or render audio.
+
 ## Install
 
 The package requires Python 3.10 or later. The included GitHub Actions workflow targets 3.10 through 3.14. See [test results](docs/TESTING.md) for verified interpreters and execution environments.
