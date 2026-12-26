@@ -26,7 +26,19 @@ From your agent project directory, run:
 npx skills add https://github.com/donaldtuttle/AI-MIDI-IO/tree/main/skills/ai-midi-io --skill ai-midi-io
 ```
 
-Installs the standalone MIDI authoring and validation instructions. For file generation, separately install the Python package from a trusted checkout (see below); the skill does not install Mido, provide live hardware access, or render audio.
+The [standalone skill](skills/ai-midi-io/SKILL.md) includes the AI MIDI IO 0.1.0 toolkit and [MIDI essentials](skills/ai-midi-io/references/QUICK_REFERENCE.md). No separate source checkout or AI MIDI IO download is needed. Pip resolves Mido from the declared dependencies. Playback and hardware remain separate.
+
+For Python 3.10+, start in your agent project. Replace the sample path with the directory printed by the installer if your agent uses a different location.
+
+```sh
+python -m venv .venv-ai-midi-io
+# Activate this environment, then install from the local skill directory.
+python -m pip install "./.agents/skills/ai-midi-io"
+python -m pip check
+python -m ai_midi_io --help
+```
+
+For maintainers, edit the canonical package first, then run `python tools/sync_skill.py` to refresh the portable copy. The test suite checks the files and the version against the source.
 
 ## Install
 

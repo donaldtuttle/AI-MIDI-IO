@@ -1,13 +1,27 @@
 ---
 name: ai-midi-io
 description: "Generate, validate, and inspect Standard MIDI Files with the AI MIDI IO package. Use for multi-track composition, absolute-tick scheduling, structural validation, and reproducible MIDI workflows. Not for live hardware, OSC bridges, or DAW playback claims."
-type: workflow
-lifecycle: active
+metadata:
+  version: "0.1.0"
 ---
 
 # AI MIDI IO — Local MIDI Composition and Validation
 
 Generate and validate Standard MIDI Files using the AI MIDI IO package (Mido-based). Prefer the installed package over historical scripts or the legacy MIDIFile.py writer.
+
+## Set up AI MIDI IO 0.1.0
+
+Use Python 3.10+ in a fresh virtual environment outside the skill folder. From the installed folder containing this SKILL.md and [package configuration](pyproject.toml), run the following once with that environment active.
+
+```sh
+python -m pip install .
+python -m pip check
+python -m ai_midi_io --help
+```
+
+The local project contains the toolkit. Pip resolves Mido 1.3.3 or a later 1.x release, its packaging dependency and build tools. No PyPI release of AI MIDI IO or separate checkout is needed. If the interpreter already has compatible Mido, you can instead run `python -m ai_midi_io --help` from the bundled scripts directory and use that directory on the Python import path. Report missing dependencies before claiming a result.
+
+Run the example in an empty working directory with that same interpreter. Choose a new destination if out.mid already exists.
 
 ## Core Workflow
 
@@ -30,12 +44,14 @@ path = Path("out.mid")
 midi = mido.MidiFile(type=1, ticks_per_beat=480)
 
 conductor = scheduled_track([
+    (0, mido.MetaMessage("track_name", name="Conductor")),
     (0, mido.MetaMessage("set_tempo", tempo=mido.bpm2tempo(120))),
     (0, mido.MetaMessage("time_signature", numerator=4, denominator=4)),
 ], end_tick=1920)
 midi.tracks.append(conductor)
 
 events = [
+    (0, mido.MetaMessage("track_name", name="Piano")),
     (0, mido.Message("program_change", channel=0, program=0)),
     (0, mido.Message("note_on", channel=0, note=60, velocity=90)),
     (480, mido.Message("note_off", channel=0, note=60)),
@@ -73,4 +89,4 @@ report = validate_midi(path, expected_musical_tracks=1, expected_end_tick=1920)
 
 ## Knowledge References
 
-The plugin knowledge library (scales, voices, CC, structure, theory) is available for musical ideas. Prefer optimized references when present. Execution still goes through the package API and `validate_midi`.
+Use the included [MIDI essentials](references/QUICK_REFERENCE.md) for timing, channels and events. The standalone skill omits historical plugin archives. Use the package API and `validate_midi` for execution. See the [MIT license](LICENSE.txt).
