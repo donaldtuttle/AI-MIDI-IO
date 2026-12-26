@@ -10,7 +10,7 @@ def payload():
     metadata = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
     metadata = metadata.replace('readme = "README.md"', 'readme = "SKILL.md"')
     metadata = metadata.replace('where = ["src"]', 'where = ["scripts"]')
-    metadata = metadata.replace('[project]\n', '[project]\nlicense = {file = "LICENSE.txt"}\n')
+    metadata = metadata.replace('license-files = ["LICENSE"]', 'license-files = ["LICENSE.txt"]')
     yield "pyproject.toml", metadata.encode("utf-8")
     yield "LICENSE.txt", (ROOT / "LICENSE").read_bytes()
     src_dir = ROOT / "src/ai_midi_io"

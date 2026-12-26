@@ -32,8 +32,9 @@ For Python 3.10+, start in your agent project. Replace the sample path with the 
 
 ```sh
 python -m venv .venv-ai-midi-io
-# Activate this environment, then install from the local skill directory.
-python -m pip install "./.agents/skills/ai-midi-io"
+# Activate this environment, then build from a copy so the installed skill stays unchanged.
+cp -R "./.agents/skills/ai-midi-io" "$VIRTUAL_ENV/ai-midi-io-src"
+python -m pip install "$VIRTUAL_ENV/ai-midi-io-src"
 python -m pip check
 python -m ai_midi_io --help
 ```

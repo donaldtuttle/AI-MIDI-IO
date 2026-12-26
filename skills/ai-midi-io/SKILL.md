@@ -11,13 +11,17 @@ Generate and validate Standard MIDI Files using the AI MIDI IO package (Mido-bas
 
 ## Set up AI MIDI IO 0.1.0
 
-Use Python 3.10+ in a fresh virtual environment outside the skill folder. From the installed folder containing this SKILL.md and [package configuration](pyproject.toml), run the following once with that environment active.
+Use Python 3.10+ in a fresh virtual environment outside the skill folder. From the installed folder containing this SKILL.md and [package configuration](pyproject.toml), run the following once with that environment active. Build from a copy inside the environment. Building in place leaves files that the skills CLI reports as local changes.
 
 ```sh
+cp -R . "$VIRTUAL_ENV/ai-midi-io-src"
+cd "$VIRTUAL_ENV/ai-midi-io-src"
 python -m pip install .
 python -m pip check
 python -m ai_midi_io --help
 ```
+
+In PowerShell, copy with `Copy-Item -Recurse . "$env:VIRTUAL_ENV\ai-midi-io-src"` and change to that folder.
 
 The local project contains the toolkit. Pip resolves Mido 1.3.3 or a later 1.x release, its packaging dependency and build tools. No PyPI release of AI MIDI IO or separate checkout is needed. If the interpreter already has compatible Mido, you can instead run `python -m ai_midi_io --help` from the bundled scripts directory and use that directory on the Python import path. Report missing dependencies before claiming a result.
 
