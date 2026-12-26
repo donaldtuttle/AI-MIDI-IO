@@ -1,5 +1,7 @@
 # AI MIDI IO
 
+[![skills.sh](https://skills.sh/b/donaldtuttle/AI-MIDI-IO)](https://skills.sh/donaldtuttle/ai-midi-io)
+
 **AI MIDI IO is a MIDI toolkit for AI-assisted composition**, originally created by Donald Tuttle as a Custom GPT. It is designed to let an AI agent, plugin, or skill interpret musical instructions, draw on MIDI and music-theory references, and use executable tools to generate and validate Standard MIDI Files.
 
 The Python package is the project's local MIDI execution layer, not its entire identity. Built on [Mido](https://mido.readthedocs.io/), it provides absolute-tick scheduling, MIDI file serialization, structural validation, note accounting, project initialization, and a reproducible four-part demonstration. Its file workflows also work independently of an AI service.
